@@ -1,0 +1,11 @@
+Feature,Value,Coefficient,Contribution
+Engine Size(L),2.0000,3.7971,7.5943
+Cylinders,4.0000,8.0819,32.3274
+Fuel Consumption City (L/100 km),9.0000,0.8213,7.3917
+Fuel Consumption Hwy (L/100 km),12.0000,3.9860,47.8315
+Fuel Consumption Comb (L/100 km),12.0000,1.8526,22.2308
+Fuel Consumption Comb (mpg),30.0000,-3.3184,-99.5526
+Fuel Type_indexed,1.0000,-7.1927,-7.1927
+
+Intercept,,221.9548,
+Predicted CO2 (g/km),,232.5853,

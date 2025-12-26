@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử dự đoán - CO2 Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: #666;
+            font-size: 1em;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-danger {
+            background: #ff4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #cc0000;
+            transform: translateY(-2px);
+        }
+
+        .stats-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .history-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .history-header h2 {
+            color: #667eea;
+            font-size: 1.8em;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+
+        .filter-bar input:focus,
+        .filter-bar select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .history-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .prediction-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .fuel-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            background: #667eea;
+            color: white;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-view {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ff4444;
+            color: white;
+            margin-left: 5px;
+        }
+
+        .btn-view:hover {
+            background: #45a049;
+        }
+
+        .btn-delete:hover {
+            background: #cc0000;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-header h3 {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .detail-group {
+            margin-bottom: 20px;
+        }
+
+        .detail-group h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f5f5f5;
+            margin-bottom: 5px;
+            border-radius: 5px;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                text-align: center;
+            }
+
+            .header-left h1 {
+                font-size: 1.5em;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .history-table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 10px 5px;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>📊 Lịch sử dự đoán CO2</h1>
+                <p>Xem và quản lý các dự đoán đã thực hiện</p>
+            </div>
+            <div class="header-right">
+                <a href="/" class="btn btn-secondary">🏠 Trang chủ</a>
+                <button class="btn btn-primary" onclick="downloadCSV()">📥 Tải CSV</button>
+                <button class="btn btn-primary" onclick="downloadJSON()">📥 Tải JSON</button>
+                <button class="btn btn-danger" onclick="confirmClearHistory()">🗑️ Xóa tất cả</button>
+            </div>
+        </div>
+
+        <!-- Statistics Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="totalPredictions">{{ history|length }}</div>
+                <div class="stat-label">Tổng số dự đoán</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avgCO2">-</div>
+                <div class="stat-label">CO2 trung bình (g/km)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="maxCO2">-</div>
+                <div class="stat-label">CO2 cao nhất (g/km)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="minCO2">-</div>
+                <div class="stat-label">CO2 thấp nhất (g/km)</div>
+            </div>
+        </div>
+
+        <!-- History Table -->
+        <div class="history-card">
+            <div class="history-header">
+                <h2>📋 Danh sách dự đoán</h2>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Tìm kiếm..." onkeyup="filterTable()">
+                <select id="fuelFilter" onchange="filterTable()">
+                    <option value="">Tất cả loại nhiên liệu</option>
+                </select>
+            </div>
+
+            {% if history %}
+            <div class="history-table">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Thời gian</th>
+                            <th>Engine Size</th>
+                            <th>Cylinders</th>
+                            <th>Fuel Type</th>
+                            <th>CO2 Prediction</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in history %}
+                        <tr data-id="{{ item.id }}" data-fuel="{{ item.input.fuel_type }}">
+                            <td>#{{ item.id }}</td>
+                            <td class="timestamp">{{ item.timestamp }}</td>
+                            <td>{{ item.input.engine_size }} L</td>
+                            <td>{{ item.input.cylinders }}</td>
+                            <td><span class="fuel-badge">{{ item.input.fuel_type }}</span></td>
+                            <td><span class="prediction-value">{{ item.prediction }}</span> g/km</td>
+                            <td>
+                                <button class="action-btn btn-view" onclick='viewDetail({{ item|tojson }})'>👁️ Xem</button>
+                                <button class="action-btn btn-delete" onclick="deleteItem({{ item.id }})">🗑️ Xóa</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <h3>Chưa có dự đoán nào</h3>
+                <p>Hãy thực hiện dự đoán đầu tiên của bạn!</p>
+                <a href="/" class="btn btn-primary" style="margin-top: 20px;">Bắt đầu dự đoán</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal Detail -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chi tiết dự đoán</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Calculate statistics
+        function calculateStats() {
+            {% if history %}
+            const predictions = {{ history|map(attribute='prediction')|list|tojson }};
+
+            if (predictions.length > 0) {
+                const avg = predictions.reduce((a, b) => a + b, 0) / predictions.length;
+                const max = Math.max(...predictions);
+                const min = Math.min(...predictions);
+
+                document.getElementById('avgCO2').textContent = avg.toFixed(2);
+                document.getElementById('maxCO2').textContent = max.toFixed(2);
+                document.getElementById('minCO2').textContent = min.toFixed(2);
+            }
+            {% endif %}
+        }
+
+        // Populate fuel type filter
+        function populateFuelFilter() {
+            const fuelTypes = new Set();
+            {% for item in history %}
+            fuelTypes.add('{{ item.input.fuel_type }}');
+            {% endfor %}
+
+            const select = document.getElementById('fuelFilter');
+            fuelTypes.forEach(fuel => {
+                const option = document.createElement('option');
+                option.value = fuel;
+                option.textContent = fuel;
+                select.appendChild(option);
+            });
+        }
+
+        // Filter table
+        function filterTable() {
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const fuelValue = document.getElementById('fuelFilter').value;
+            const table = document.getElementById('historyTable');
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                const text = row.textContent.toLowerCase();
+                const fuel = row.dataset.fuel;
+
+                const matchSearch = text.includes(searchValue);
+                const matchFuel = !fuelValue || fuel === fuelValue;
+
+                row.style.display = (matchSearch && matchFuel) ? '' : 'none';
+            }
+        }
+
+        // View detail
+        function viewDetail(item) {
+            const modal = document.getElementById('detailModal');
+            const modalBody = document.getElementById('modalBody');
+
+            modalBody.innerHTML = `
+                <div class="detail-group">
+                    <h4>🕒 Thông tin chung</h4>
+                    <div class="detail-item">
+                        <span class="detail-label">ID:</span>
+                        <span class="detail-value">#${item.id}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Thời gian:</span>
+                        <span class="detail-value">${item.timestamp}</span>
+                    </div>
+                </div>
+
+                <div class="detail-group">
+                    <h4>🚗 Thông tin xe</h4>
+                    <div class="detail-item">
+                        <span class="detail-label">Engine Size:</span>
+                        <span class="detail-value">${item.input.engine_size} L</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Cylinders:</span>
+                        <span class="detail-value">${item.input.cylinders}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Fuel Type:</span>
+                        <span class="detail-value">${item.input.fuel_type}</span>
+                    </div>
+                </div>
+
+                <div class="detail-group">
+                    <h4>⛽ Tiêu thụ nhiên liệu</h4>
+                    <div class="detail-item">
+                        <span class="detail-label">FC City:</span>
+                        <span class="detail-value">${item.input.fc_city} L/100km</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">FC Highway:</span>
+                        <span class="detail-value">${item.input.fc_hwy} L/100km</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">FC Combined:</span>
+                        <span class="detail-value">${item.input.fc_comb_l} L/100km</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">FC Combined (mpg):</span>
+                        <span class="detail-value">${item.input.fc_comb_mpg} mpg</span>
+                    </div>
+                </div>
+
+                <div class="detail-group">
+                    <h4>🎯 Kết quả dự đoán</h4>
+                    <div class="detail-item" style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);">
+                        <span class="detail-label">CO2 Emissions:</span>
+                        <span class="detail-value" style="font-size: 1.5em; font-weight: bold; color: #667eea;">
+                            ${item.prediction} g/km
+                        </span>
+                    </div>
+                </div>
+
+                <div class="detail-group">
+                    <h4>🤖 Thông tin mô hình</h4>
+                    <div class="detail-item">
+                        <span class="detail-label">Normalization:</span>
+                        <span class="detail-value">${item.model_info.normalization}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">R² Score:</span>
+                        <span class="detail-value">${item.model_info.r2}</span>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('show');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        // Delete item
+        async function deleteItem(id) {
+            if (!confirm(`Bạn có chắc muốn xóa dự đoán #${id}?`)) return;
+
+            try {
+                const response = await fetch(`/api/history/delete/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            }
+        }
+
+        // Clear all history
+        async function confirmClearHistory() {
+            if (!confirm('Bạn có chắc muốn xóa TOÀN BỘ lịch sử dự đoán? Hành động này không thể hoàn tác!')) return;
+
+            try {
+                const response = await fetch('/api/history/clear', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            }
+        }
+
+        // Download CSV
+        function downloadCSV() {
+            window.location.href = '/download/history/csv';
+        }
+
+        // Download JSON
+        function downloadJSON() {
+            window.location.href = '/download/history/json';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize
+        calculateStats();
+        populateFuelFilter();
+    </script>
+</body>
+</html>

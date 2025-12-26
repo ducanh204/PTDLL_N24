@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CO2 Emission Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .header-left h1 {
+            color: #667eea;
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left p {
+            color: #666;
+            font-size: 1.15em;
+            margin-left: 60px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-link {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .model-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .model-info-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 10px;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.95em;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.9em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: #667eea;
+            background: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-card {
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-value {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 25px 0;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-value::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .result-value h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            opacity: 0.95;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-value .value {
+            font-size: 3.5em;
+            font-weight: 800;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+            letter-spacing: -2px;
+        }
+
+        .result-value .unit {
+            font-size: 1.3em;
+            opacity: 0.9;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-details {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .result-details h4 {
+            color: #667eea;
+            margin-bottom: 18px;
+            font-size: 1.2em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            border-bottom: 2px solid #dee2e6;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .result-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .result-item span:first-child {
+            color: #666;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-item span:last-child {
+            color: #333;
+            font-weight: 700;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ff4444;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-left h1 {
+                font-size: 2em;
+                justify-content: center;
+            }
+
+            .header-left p {
+                margin-left: 0;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .result-value .value {
+                font-size: 2.5em;
+            }
+
+            .model-info {
+                flex-direction: column;
+            }
+
+            .card {
+                padding: 25px;
+            }
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 12px;
+            cursor: help;
+            margin-left: 5px;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .model-selector {
+            margin-top: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .model-selector label {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .selector-icon {
+            font-size: 1.3em;
+        }
+
+        .model-selector select {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            background: #f8f9fa;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .model-selector select:hover {
+            border-color: #667eea;
+            background: white;
+        }
+
+        .model-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            z-index: 10000;
+            display: none;
+            animation: slideIn 0.3s ease;
+            font-weight: 600;
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>🚗 CO2 Emission Prediction</h1>
+                    <p>Dự đoán lượng khí thải CO2 từ thông tin xe</p>
+                </div>
+                <div class="header-right">
+                    <a href="/history" class="btn-link">📊 Lịch sử dự đoán</a>
+                </div>
+            </div>
+
+            {% if model_info %}
+            <div class="model-info">
+                <div class="model-info-item">
+                    📊 Model: Linear Regression
+                </div>
+                <div class="model-info-item">
+                    🔧 {{ model_info.get('normalization', 'Unknown') }}
+                </div>
+                <div class="model-info-item">
+                    ⭐ R² Score: {{ model_info.get('r2', 'Unknown') }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Model Selector -->
+            {% if available_models|length > 1 %}
+            <div class="model-selector">
+                <label for="modelSelect">
+                    <span class="selector-icon">🤖</span>
+                    <span>Chọn mô hình:</span>
+                </label>
+                <select id="modelSelect" onchange="switchModel()">
+                    {% for name, model in available_models.items() %}
+                    <option value="{{ name }}" {% if name == current_model_name %}selected{% endif %}>
+                        {{ model.info.normalization }} (R² = {{ model.info.r2 }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="main-content">
+            <!-- Form Input -->
+            <div class="card">
+                <h2>📝 Thông tin xe</h2>
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="engine_size">
+                            Engine Size (L)
+                            <span class="tooltip">
+                                <span class="info-icon">?</span>
+                                <span class="tooltiptext">Dung tích động cơ tính bằng lít</span>
+                            </span>
+                        </label>
+                        <input type="number" id="engine_size" name="engine_size"
+                               step="0.1" min="0" max="10" value="2.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cylinders">
+                            Cylinders
+                            <span class="tooltip">
+                                <span class="info-icon">?</span>
+                                <span class="tooltiptext">Số xy-lanh của động cơ</span>
+                            </span>
+                        </label>
+                        <input type="number" id="cylinders" name="cylinders"
+                               min="1" max="16" value="4" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fc_city">
+                            Fuel Consumption City (L/100 km)
+                            <span class="tooltip">
+                                <span class="info-icon">?</span>
+                                <span class="tooltiptext">Mức tiêu thụ nhiên liệu trong thành phố</span>
+                            </span>
+                        </label>
+                        <input type="number" id="fc_city" name="fc_city"
+                               step="0.1" min="0" value="9.9" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fc_hwy">
+                            Fuel Consumption Highway (L/100 km)
+                            <span class="tooltip">
+                                <span class="info-icon">?</span>
+                                <span class="tooltiptext">Mức tiêu thụ nhiên liệu trên đường cao tốc</span>
+                            </span>
+                        </label>
+                        <input type="number" id="fc_hwy" name="fc_hwy"
+                               step="0.1" min="0" value="6.7" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fc_comb_l">
+                            Fuel Consumption Combined (L/100 km)
+                            <span class="tooltip">
+                                <span class="info-icon">?</span>
+                                <span class="tooltiptext">Mức tiêu thụ nhiên liệu kết hợp</span>
+                            </span>
+                        </label>
+                        <input type="number" id="fc_comb_l" name="fc_comb_l"
+                               step="0.1" min="0" value="8.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fc_comb_mpg">
+                            Fuel Consumption Combined (mpg)
+                            <span class="tooltip">
+                                <span class="info-icon">?</span>
+                                <span class="tooltiptext">Mức tiêu thụ nhiên liệu tính bằng miles per gallon</span>
+                            </span>
+                        </label>
+                        <input type="number" id="fc_comb_mpg" name="fc_comb_mpg"
+                               step="1" min="0" value="33" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fuel_type">
+                            Fuel Type
+                            <span class="tooltip">
+                                <span class="info-icon">?</span>
+                                <span class="tooltiptext">Loại nhiên liệu sử dụng</span>
+                            </span>
+                        </label>
+                        <select id="fuel_type" name="fuel_type" required>
+                            {% for fuel in fuel_types %}
+                            <option value="{{ fuel }}">{{ fuel }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn">🔮 Dự đoán CO2</button>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Đang xử lý...</p>
+                </div>
+
+                <div class="error" id="error"></div>
+            </div>
+
+            <!-- Result -->
+            <div class="card result-card" id="resultCard">
+                <h2>📊 Kết quả dự đoán</h2>
+
+                <div class="result-value">
+                    <h3>Lượng CO2 phát thải dự đoán</h3>
+                    <div class="value" id="predictionValue">0</div>
+                    <div class="unit">g/km</div>
+                </div>
+
+                <div class="result-details">
+                    <h4>Chi tiết thông tin đầu vào</h4>
+                    <div class="result-item">
+                        <span>Engine Size:</span>
+                        <span id="detail_engine_size">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Cylinders:</span>
+                        <span id="detail_cylinders">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>FC City:</span>
+                        <span id="detail_fc_city">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>FC Highway:</span>
+                        <span id="detail_fc_hwy">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>FC Combined (L/100km):</span>
+                        <span id="detail_fc_comb_l">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>FC Combined (mpg):</span>
+                        <span id="detail_fc_comb_mpg">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Fuel Type:</span>
+                        <span id="detail_fuel_type">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const resultCard = document.getElementById('resultCard');
+
+        // Switch model function
+        async function switchModel() {
+            const modelSelect = document.getElementById('modelSelect');
+            const modelName = modelSelect.value;
+
+            try {
+                const response = await fetch('/switch-model', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ model_name: modelName })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('✓ Đã chuyển sang mô hình: ' + modelName);
+
+                    // Update model info display
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    showNotification('❌ Lỗi: ' + data.error);
+                }
+            } catch (err) {
+                showNotification('❌ Lỗi: ' + err.message);
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            let notification = document.getElementById('notification');
+            if (!notification) {
+                notification = document.createElement('div');
+                notification.id = 'notification';
+                notification.className = 'notification';
+                document.body.appendChild(notification);
+            }
+
+            notification.textContent = message;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Ẩn kết quả cũ và error
+            resultCard.classList.remove('show');
+            error.classList.remove('show');
+            loading.classList.add('show');
+
+            // Lấy dữ liệu từ form
+            const formData = {
+                engine_size: parseFloat(document.getElementById('engine_size').value),
+                cylinders: parseInt(document.getElementById('cylinders').value),
+                fc_city: parseFloat(document.getElementById('fc_city').value),
+                fc_hwy: parseFloat(document.getElementById('fc_hwy').value),
+                fc_comb_l: parseFloat(document.getElementById('fc_comb_l').value),
+                fc_comb_mpg: parseFloat(document.getElementById('fc_comb_mpg').value),
+                fuel_type: document.getElementById('fuel_type').value
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Hiển thị kết quả
+                    document.getElementById('predictionValue').textContent = data.prediction;
+
+                    // Hiển thị chi tiết
+                    document.getElementById('detail_engine_size').textContent = data.input_data.engine_size + ' L';
+                    document.getElementById('detail_cylinders').textContent = data.input_data.cylinders;
+                    document.getElementById('detail_fc_city').textContent = data.input_data.fc_city + ' L/100km';
+                    document.getElementById('detail_fc_hwy').textContent = data.input_data.fc_hwy + ' L/100km';
+                    document.getElementById('detail_fc_comb_l').textContent = data.input_data.fc_comb_l + ' L/100km';
+                    document.getElementById('detail_fc_comb_mpg').textContent = data.input_data.fc_comb_mpg + ' mpg';
+                    document.getElementById('detail_fuel_type').textContent = data.input_data.fuel_type;
+
+                    resultCard.classList.add('show');
+
+                    // Show success notification
+                    showNotification('✓ Dự đoán thành công!');
+                } else {
+                    throw new Error(data.error || 'Có lỗi xảy ra');
+                }
+            } catch (err) {
+                error.textContent = '❌ ' + err.message;
+                error.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+            }
+        });
+
+        // Auto-calculate combined fuel consumption
+        const fcCity = document.getElementById('fc_city');
+        const fcHwy = document.getElementById('fc_hwy');
+        const fcCombL = document.getElementById('fc_comb_l');
+
+        function updateCombined() {
+            const city = parseFloat(fcCity.value) || 0;
+            const hwy = parseFloat(fcHwy.value) || 0;
+            if (city > 0 && hwy > 0) {
+                const combined = (city * 0.55 + hwy * 0.45);
+                fcCombL.value = combined.toFixed(1);
+            }
+        }
+
+        fcCity.addEventListener('input', updateCombined);
+        fcHwy.addEventListener('input', updateCombined);
+    </script>
+</body>
+</html>

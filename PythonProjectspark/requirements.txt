@@ -1,0 +1,17 @@
+# Machine Learning
+scikit-learn
+
+# PySpark
+pyspark==4.0.1
+
+# Xử lý dữ liệu
+pandas==2.2.0
+numpy==1.26.4
+pyarrow==14.0.1
+
+# Visualization
+matplotlib==3.8.2
+seaborn==0.13.0
+
+# Web Framework
+Flask==3.0.0

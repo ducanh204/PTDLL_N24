@@ -1,0 +1,20 @@
+THÔNG TIN MÔ HÌNH TỐT NHẤT
+================================================================================
+Normalization: NONE (Không chuẩn hóa)
+Seed: 9505
+R² Score: 0.9178
+Intercept: 221.9548
+
+Coefficients:
+  Engine Size(L): 3.797137
+  Cylinders: 8.081861
+  Fuel Consumption City (L/100 km): 0.821304
+  Fuel Consumption Hwy (L/100 km): 3.985959
+  Fuel Consumption Comb (L/100 km): 1.852567
+  Fuel Consumption Comb (mpg): -3.318420
+  Fuel Type_indexed: -7.192675
+
+Average Metrics ± Std Dev (10 runs):
+  RMSE: 17.9684 ± 0.5475
+  R²: 0.9084 ± 0.0075
+  MAE: 11.8335 ± 0.3227
